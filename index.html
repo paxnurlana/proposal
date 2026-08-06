@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Калькулятор прогноза рекламной экономики по трём сценариям.">
+  <title>Performance Marketing Simulator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #151719;
+      --surface: #202326;
+      --surface-2: #25282c;
+      --field: #181a1d;
+      --border: #373b40;
+      --border-strong: #58616c;
+      --text: #f4f4f5;
+      --muted: #a5a9af;
+      --subtle: #777d85;
+      --blue: #2f81f7;
+      --blue-hover: #438df7;
+      --blue-soft: rgba(47, 129, 247, .12);
+      --danger: #ff8a8a;
+      --danger-soft: rgba(255, 107, 107, .09);
+      --positive: #73d69c;
+      --radius-lg: 20px;
+      --radius-md: 13px;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .19);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    button, input { font: inherit; }
+
+    .page {
+      width: min(820px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 72px 0 80px;
+    }
+
+    .hero {
+      max-width: 760px;
+      margin-bottom: 36px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 28px;
+    }
+
+    .profile-photo {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 auto;
+      overflow: hidden;
+      border: 1px solid #4a5057;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    .profile-photo-image {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center 22%;
+      transform: translate(-2px, 5px) scale(1.45);
+      transform-origin: center center;
+    }
+
+    .profile-name {
+      display: block;
+      color: var(--text);
+      font-size: .94rem;
+      font-weight: 730;
+      line-height: 1.2;
+    }
+
+    .profile-role {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .profile-positioning {
+      display: block;
+      margin-top: 3px;
+      color: #8ebcff;
+      font-size: .75rem;
+      line-height: 1.3;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      color: #8ebcff;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      content: "";
+    }
+
+    h1 {
+      margin: 0 0 15px;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1.07;
+      letter-spacing: -.045em;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.16rem);
+    }
+
+    .calculator {
+      display: block;
+    }
+
+    .panel,
+    .empty-state,
+    .scenario {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      position: static;
+      padding: 25px;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .panel-heading h2,
+    .results-heading h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: -.015em;
+    }
+
+    .results-heading h2 { font-size: 1.38rem; }
+
+    .step {
+      color: var(--subtle);
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .form-section + .form-section {
+      margin-top: 27px;
+      padding-top: 25px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-section h3 {
+      margin: 0 0 16px;
+      color: #d9dadd;
+      font-size: .82rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .field { margin-top: 16px; }
+    .field:first-of-type { margin-top: 0; }
+
+    .field-hint {
+      margin: -2px 0 10px;
+      color: var(--subtle);
+      font-size: .75rem;
+      line-height: 1.4;
+    }
+
+    .live-preview {
+      display: none;
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: #9fc5ff;
+      font-size: .74rem;
+      line-height: 1.35;
+    }
+
+    .live-preview.visible { display: block; }
+
+    label,
+    .label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      color: #dedfe1;
+      font-size: .88rem;
+      font-weight: 620;
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-wrap { position: relative; }
+
+    input {
+      width: 100%;
+      height: 46px;
+      padding: 0 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: var(--field);
+      color: var(--text);
+      transition: border-color .16s, box-shadow .16s;
+    }
+
+    input::placeholder { color: #656a71; }
+    input:hover { border-color: #4b5057; }
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+
+    input.invalid {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .unit {
+      position: absolute;
+      top: 50%;
+      right: 13px;
+      transform: translateY(-50%);
+      color: var(--subtle);
+      font-size: .86rem;
+      pointer-events: none;
+    }
+
+    .with-unit { padding-right: 38px; }
+    .with-wide-unit { padding-right: 48px; }
+
+    .sub-label {
+      display: block;
+      margin: 0 0 6px;
+      color: var(--subtle);
+      font-size: .75rem;
+    }
+
+    .help {
+      position: relative;
+      display: inline-grid;
+      width: 17px;
+      height: 17px;
+      place-items: center;
+      border: 1px solid #555b63;
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: .7rem;
+      cursor: help;
+    }
+
+    .help::after {
+      position: absolute;
+      z-index: 5;
+      bottom: calc(100% + 9px);
+      left: 50%;
+      width: 210px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: #111315;
+      color: #e4e5e7;
+      content: attr(data-tooltip);
+      font-size: .75rem;
+      font-weight: 450;
+      line-height: 1.35;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 5px);
+      transition: .15s ease;
+    }
+
+    .help:hover::after,
+    .help:focus::after {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .error {
+      min-height: 16px;
+      margin: 5px 1px 0;
+      color: var(--danger);
+      font-size: .73rem;
+      line-height: 1.25;
+    }
+
+    .profit-mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 12px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--field);
+    }
+
+    .profit-mode input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .profit-mode label {
+      min-height: 36px;
+      margin: 0;
+      padding: 7px 9px;
+      justify-content: center;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .78rem;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .profit-mode input:checked + label {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .22);
+    }
+
+    .stage-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stage-card {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .018);
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .stage-title {
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 650;
+    }
+
+    .remove-stage {
+      padding: 3px 0;
+      border: 0;
+      background: transparent;
+      color: var(--subtle);
+      font-size: .72rem;
+      cursor: pointer;
+    }
+
+    .remove-stage:hover { color: var(--danger); }
+
+    .add-stage {
+      width: 100%;
+      min-height: 42px;
+      margin-top: 11px;
+      border: 1px dashed #4b535d;
+      border-radius: 10px;
+      background: transparent;
+      color: #9fc5ff;
+      font-size: .82rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .add-stage:hover {
+      border-color: #6685ac;
+      background: var(--blue-soft);
+    }
+
+    .forecast-button {
+      width: 100%;
+      min-height: 51px;
+      margin-top: 25px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 720;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+
+    .forecast-button:hover { background: var(--blue-hover); }
+    .forecast-button:active { transform: translateY(1px); }
+    .forecast-button:disabled { cursor: wait; opacity: .75; }
+
+    .results {
+      min-width: 0;
+      margin-top: 34px;
+    }
+
+    .results-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 4px 2px 17px;
+    }
+
+    .results-heading p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .live-note {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: .75rem;
+      white-space: nowrap;
+    }
+
+    .live-note.visible { display: flex; }
+
+    .live-note::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--positive);
+      content: "";
+    }
+
+    .empty-state {
+      min-height: 320px;
+      padding: 44px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 17px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface-2);
+      color: #8ebcff;
+      font-size: 1.35rem;
+    }
+
+    .empty-state h3 { margin: 0 0 7px; font-size: 1.05rem; }
+    .empty-state p {
+      max-width: 360px;
+      margin: 0;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .loading {
+      min-height: 320px;
+      padding: 40px;
+      display: none;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .loading.active { display: grid; }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 17px;
+      border: 3px solid #3a3e44;
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    .loading p { margin: 0; color: var(--muted); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .scenario-grid {
+      display: none;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .scenario-grid.visible { display: grid; }
+
+    .scenario {
+      min-width: 0;
+      padding: 20px;
+      box-shadow: none;
+    }
+
+    .scenario.primary {
+      border-color: #4e78b1;
+      background: #22272d;
+    }
+
+    .scenario-top {
+      min-height: 62px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .scenario h3 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: -.01em;
+    }
+
+    .scenario-subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .badge {
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #98c2ff;
+      font-size: .7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .revenue-block {
+      margin: 15px 0 19px;
+      padding-bottom: 19px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .revenue-label,
+    .net-profit-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .revenue {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-weight: 760;
+      line-height: 1.15;
+      letter-spacing: -.035em;
+    }
+
+    .net-profit-row {
+      margin-top: 14px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .018);
+    }
+
+    .net-profit {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #e7e8ea;
+      font-size: 1.28rem;
+      font-weight: 700;
+    }
+
+    .net-profit.negative { color: var(--danger); }
+
+    .funnel {
+      margin-bottom: 19px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .funnel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+    }
+
+    .funnel-label {
+      min-width: 0;
+      color: var(--muted);
+      font-size: .84rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .funnel-value {
+      color: #e6e7e9;
+      font-size: .92rem;
+      font-weight: 650;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .arrow {
+      height: 11px;
+      padding-left: 3px;
+      color: #555c65;
+      font-size: .67rem;
+      line-height: 1;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px 24px;
+    }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .metric strong {
+      color: #dedfe1;
+      font-size: .88rem;
+      font-weight: 620;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .metric .help {
+      width: 15px;
+      height: 15px;
+      font-size: .62rem;
+    }
+
+    .info-button {
+      display: inline-grid;
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid #555b63;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font-size: .62rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .info-button:hover,
+    .info-button:focus-visible {
+      border-color: #7794ba;
+      color: #a9ccff;
+      outline: none;
+    }
+
+    .returns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .return-card {
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--field);
+    }
+
+    .return-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .return-card strong {
+      display: block;
+      margin-top: 3px;
+      color: #f1f2f3;
+      font-size: 1.38rem;
+    }
+
+    .return-card small {
+      display: block;
+      margin-top: 3px;
+      color: var(--subtle);
+      font-size: .72rem;
+      line-height: 1.3;
+    }
+
+    .info-modal {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(7, 9, 11, .72);
+      backdrop-filter: blur(3px);
+    }
+
+    .info-modal[hidden] { display: none; }
+
+    .info-dialog {
+      width: min(460px, 100%);
+      padding: 22px;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      background: #202326;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .42);
+    }
+
+    .info-dialog-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .info-dialog h3 {
+      margin: 0;
+      font-size: 1.04rem;
+    }
+
+    .info-dialog p {
+      margin: 0;
+      color: #c5c8cc;
+      font-size: .88rem;
+      line-height: 1.6;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--field);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: var(--subtle);
+      font-size: .73rem;
+      text-align: center;
+    }
+
+    .proposal-panel { margin-bottom: 18px; }
+    .proposal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .proposal-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; margin-top: 18px; }
+    .proposal-link { display: none; margin-top: 14px; }
+    .proposal-link.visible { display: block; }
+    .proposal-link textarea { width: 100%; min-height: 86px; resize: vertical; }
+    .proposal-status { min-height: 18px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .profit-toggle { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--field); color: var(--text); cursor: pointer; }
+    .profit-toggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+    .profit-toggle span { font-size: .84rem; }
+    .profit-fields.disabled { opacity: .4; pointer-events: none; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1099px) {
+      .scenario { padding: 23px; }
+      .scenario-top { min-height: 52px; }
+      .profit { font-size: 1.8rem; }
+      .metrics { grid-template-columns: 1fr 1fr; gap: 9px 24px; }
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        width: min(100% - 22px, 1180px);
+        padding: 39px 0 50px;
+      }
+
+      .hero { margin-bottom: 25px; }
+      .profile { align-items: flex-start; margin-bottom: 24px; }
+      .profile-photo { width: 52px; height: 52px; }
+      .profile-positioning { max-width: 245px; }
+      .panel { padding: 19px; }
+      .pair { grid-template-columns: 1fr; }
+      .results-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .empty-state { min-height: 260px; padding: 30px 20px; }
+      .scenario { padding: 20px; }
+      .metrics { grid-template-columns: 1fr; }
+      .returns { grid-template-columns: 1fr; }
+      .help::after { left: auto; right: -12px; transform: translateY(5px); }
+      .help:hover::after, .help:focus::after { transform: translateY(0); }
+      .proposal-grid, .proposal-actions { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="profile">
+        <span class="profile-photo" aria-hidden="true"></span>
+        <div>
+          <strong class="profile-name">Нурлан</strong>
+          <span class="profile-role">Performance-маркетолог</span>
+          <span class="profile-positioning">Строю рекламу вокруг прибыли, а не количества заявок.</span>
+        </div>
+      </div>
+      <h1>Рассчитаем, сколько может принести ваша реклама</h1>
+      <p>Покажем прогноз по лидам, продажам, обороту и чистой прибыли на основе показателей вашего бизнеса.</p>
+    </header>
+
+    <section class="panel proposal-panel" aria-labelledby="clientDataTitle">
+      <div class="panel-heading"><h2 id="clientDataTitle">Клиент</h2><span class="step">Персональное КП</span></div>
+      <div class="proposal-grid">
+        <div class="field"><label for="clientName">Имя клиента</label><input id="clientName" type="text" value="Нурлан" autocomplete="off"></div>
+        <div class="field"><label for="companyName">Название компании</label><input id="companyName" type="text" value="NBM Мебель" autocomplete="off"></div>
+        <div class="field"><label for="proposalDate">Дата подготовки</label><input id="proposalDate" type="date"></div>
+      </div>
+    </section>
+
+    <div class="calculator">
+      <form class="panel" id="calculatorForm" novalidate>
+        <div class="panel-heading">
+          <h2>Исходные данные</h2>
+          <span class="step">Гибкая воронка</span>
+        </div>
+
+        <section class="form-section">
+          <h3>Рекламные показатели</h3>
+          <div class="field">
+            <label for="budget">Рекламный бюджет</label>
+            <div class="input-wrap">
+              <input class="with-unit" id="budget" name="budget" type="number" min="0" step="any" value="500" inputmode="decimal">
+              <span class="unit">$</span>
+            </div>
+            <div class="error" id="budgetError"></div>
+          </div>
+
+          <div class="field">
+            <div class="label">
+              CPL — стоимость одного лида
+              <span class="help" tabindex="0" aria-label="Что такое CPL?" data-tooltip="CPL — стоимость привлечения одного лида">?</span>
+            </div>
+            <div class="pair">
+              <div>
+                <span class="sub-label">Минимальный</span>
+                <div class="input-wrap">
+                  <input class="with-unit" id="cplMin" name="cplMin" type="number" min="0" step="any" value="2.5" inputmode="decimal">
+                  <span class="unit">$</span>
+                </div>
+                <div class="error" id="cplMinError"></div>
+              </div>
+              <div>
+                <span class="sub-label">Максимальный</span>
+                <div class="input-wrap">
+                  <input class="with-unit" id="cplMax" name="cplMax" type="number" min="0" step="any" value="4" inputmode="decimal">
+                  <span class="unit">$</span>
+                </div>
+                <div class="error" id="cplMaxError"></div>
+              </div>
+            </div>
+            <div class="live-preview" id="leadsPreview"></div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h3>Воронка продаж</h3>
+          <p class="field-hint">Добавьте нужные этапы воронки. Для простой продажи оставьте только переход «Лид → Продажа».</p>
+          <div class="stage-list" id="stageList">
+            <div class="stage-card funnel-stage" data-stage-id="1">
+              <div class="stage-head">
+                <span class="stage-title">Этап воронки 1</span>
+                <button class="remove-stage" type="button">Удалить</button>
+              </div>
+              <div class="field">
+                <label for="stageName1">Название этапа</label>
+                <input id="stageName1" class="stage-name" type="text" value="Замер" autocomplete="off">
+                <div class="error" id="stageName1Error"></div>
+              </div>
+              <div class="field">
+                <div class="label stage-conversion-label">Конверсия: лид → Замер</div>
+                <p class="field-hint stage-conversion-hint">Какой процент лидов доходит до этапа «Замер».</p>
+                <div class="pair">
+                  <div>
+                    <span class="sub-label">Минимальная</span>
+                    <div class="input-wrap">
+                      <input class="with-unit stage-min" id="stageMin1" type="number" min="0" max="100" step="any" value="20" inputmode="decimal">
+                      <span class="unit">%</span>
+                    </div>
+                    <div class="error" id="stageMin1Error"></div>
+                  </div>
+                  <div>
+                    <span class="sub-label">Максимальная</span>
+                    <div class="input-wrap">
+                      <input class="with-unit stage-max" id="stageMax1" type="number" min="0" max="100" step="any" value="30" inputmode="decimal">
+                      <span class="unit">%</span>
+                    </div>
+                    <div class="error" id="stageMax1Error"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="live-preview stage-preview"></div>
+            </div>
+          </div>
+          <button class="add-stage" id="addStage" type="button">+ Добавить этап воронки</button>
+
+          <div class="field">
+            <div class="label" id="saleConversionLabel">Конверсия: Замер → продажа</div>
+            <p class="field-hint" id="saleConversionHint">Какой процент замеров в итоге завершается продажей.</p>
+            <div class="pair">
+              <div>
+                <span class="sub-label">Минимальная</span>
+                <div class="input-wrap">
+                  <input class="with-unit" id="saleConvMin" name="saleConvMin" type="number" min="0" max="100" step="any" value="40" inputmode="decimal">
+                  <span class="unit">%</span>
+                </div>
+                <div class="error" id="saleConvMinError"></div>
+              </div>
+              <div>
+                <span class="sub-label">Максимальная</span>
+                <div class="input-wrap">
+                  <input class="with-unit" id="saleConvMax" name="saleConvMax" type="number" min="0" max="100" step="any" value="60" inputmode="decimal">
+                  <span class="unit">%</span>
+                </div>
+                <div class="error" id="saleConvMaxError"></div>
+              </div>
+            </div>
+            <div class="live-preview" id="salesPreview"></div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h3>Экономика бизнеса</h3>
+          <div class="field">
+            <label for="averageCheck">Средний чек</label>
+            <div class="input-wrap">
+              <input class="with-unit" id="averageCheck" name="averageCheck" type="number" min="0" step="any" value="1500000" inputmode="decimal">
+              <span class="unit">₸</span>
+            </div>
+            <div class="error" id="averageCheckError"></div>
+          </div>
+
+          <div class="field">
+            <label for="profitPerSale">Чистая прибыль с одной продажи</label>
+            <p class="field-hint">Укажите точную сумму или процент прибыли от среднего чека.</p>
+            <label class="profit-toggle" for="excludeProfit"><input id="excludeProfit" type="checkbox"><span>Не учитывать чистую прибыль в расчёте</span></label>
+            <div class="profit-fields" id="profitFields">
+            <div class="profit-mode" role="radiogroup" aria-label="Способ расчёта чистой прибыли">
+              <input id="profitModeAmount" name="profitMode" type="radio" value="amount" checked>
+              <label for="profitModeAmount">Сумма, ₸</label>
+              <input id="profitModePercent" name="profitMode" type="radio" value="percent">
+              <label for="profitModePercent">Процент, %</label>
+            </div>
+            <span class="sub-label" id="profitInputLabel">Сумма чистой прибыли</span>
+            <div class="input-wrap">
+              <input class="with-unit" id="profitPerSale" name="profitPerSale" type="number" min="0" step="any" value="400000" inputmode="decimal">
+              <span class="unit" id="profitUnit">₸</span>
+            </div>
+            <div class="error" id="profitPerSaleError"></div>
+            </div>
+          </div>
+        </section>
+
+        <button class="forecast-button" id="forecastButton" type="submit">Построить прогноз</button>
+      </form>
+
+      <section class="results" aria-live="polite">
+        <div class="results-heading">
+          <div>
+            <h2>Прогноз по сценариям</h2>
+            <p>От осторожной оценки к лучшему результату</p>
+          </div>
+          <span class="live-note" id="liveNote">Пересчитывается автоматически</span>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <div>
+            <div class="empty-icon" aria-hidden="true">↗</div>
+            <h3>Здесь появится прогноз</h3>
+            <p>Проверьте исходные данные и нажмите «Построить прогноз».</p>
+          </div>
+        </div>
+
+        <div class="loading" id="loading">
+          <div>
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loadingText">Анализируем рекламную экономику...</p>
+          </div>
+        </div>
+
+        <div class="scenario-grid" id="scenarioGrid"></div>
+      </section>
+    </div>
+
+    <section class="panel proposal-panel" aria-labelledby="proposalSettingsTitle">
+      <div class="panel-heading"><h2 id="proposalSettingsTitle">Данные для предложения</h2><span class="step">После расчёта</span></div>
+      <div class="proposal-grid">
+        <div class="field"><label for="servicePrice">Стоимость нашей работы</label><div class="input-wrap"><input class="with-unit" id="servicePrice" type="number" min="0" step="10000" value="300000"><span class="unit">₸</span></div></div>
+        <div class="field"><label for="proposalWhatsapp">WhatsApp</label><input id="proposalWhatsapp" type="tel" value="77471949217" inputmode="tel"></div>
+      </div>
+      <div class="proposal-actions"><button class="forecast-button" id="generateProposal" type="button">Создать персональную ссылку</button><button class="add-stage" id="previewProposal" type="button">Открыть предпросмотр</button></div>
+      <div class="proposal-status" id="proposalStatus">Сначала постройте прогноз.</div>
+      <div class="proposal-link" id="proposalLinkBox"><textarea id="proposalLink" readonly></textarea><div class="proposal-actions"><button class="add-stage" id="copyProposal" type="button">Скопировать ссылку</button><button class="add-stage" id="sendProposal" type="button">Отправить в WhatsApp</button></div></div>
+    </section>
+
+    <p class="footer">Прогноз является расчётной моделью и зависит от введённых показателей.</p>
+  </main>
+
+  <div class="info-modal" id="infoModal" hidden>
+    <div class="info-dialog" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+      <div class="info-dialog-head">
+        <h3 id="infoModalTitle">Пояснение</h3>
+        <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <p id="infoModalBody"></p>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const form = document.getElementById("calculatorForm");
+    const button = document.getElementById("forecastButton");
+    const emptyState = document.getElementById("emptyState");
+    const loading = document.getElementById("loading");
+    const loadingText = document.getElementById("loadingText");
+    const scenarioGrid = document.getElementById("scenarioGrid");
+    const liveNote = document.getElementById("liveNote");
+    const stageList = document.getElementById("stageList");
+    const addStageButton = document.getElementById("addStage");
+    const saleConversionLabel = document.getElementById("saleConversionLabel");
+    const saleConversionHint = document.getElementById("saleConversionHint");
+    const profitInput = document.getElementById("profitPerSale");
+    const profitUnit = document.getElementById("profitUnit");
+    const profitInputLabel = document.getElementById("profitInputLabel");
+    const excludeProfit = document.getElementById("excludeProfit");
+    const profitFields = document.getElementById("profitFields");
+    const infoModal = document.getElementById("infoModal");
+    const infoModalTitle = document.getElementById("infoModalTitle");
+    const infoModalBody = document.getElementById("infoModalBody");
+    const modalClose = document.getElementById("modalClose");
+    const EXCHANGE_RATE = 480;
+    let hasCalculated = false;
+    let loadingTimer;
+    let stageCounter = 1;
+    let latestData = null;
+    let latestScenarios = [];
+
+    const getFields = () => [...form.querySelectorAll('input:not([type="radio"])')];
+
+    // Получение данных
+    function getData() {
+      const numberFrom = element => {
+        const raw = element.value.trim().replace(",", ".");
+        return raw === "" ? null : Number(raw);
+      };
+      const number = id => numberFrom(document.getElementById(id));
+      const stages = [...stageList.querySelectorAll(".funnel-stage")].map(stage => ({
+        id: stage.dataset.stageId,
+        name: stage.querySelector(".stage-name").value.trim(),
+        min: numberFrom(stage.querySelector(".stage-min")),
+        max: numberFrom(stage.querySelector(".stage-max"))
+      }));
+
+      return {
+        budget: number("budget"),
+        cplMin: number("cplMin"),
+        cplMax: number("cplMax"),
+        stages,
+        saleConvMin: number("saleConvMin"),
+        saleConvMax: number("saleConvMax"),
+        averageCheck: number("averageCheck"),
+        profitPerSale: number("profitPerSale"),
+        profitMode: form.elements.profitMode.value,
+        includeProfit: !excludeProfit.checked
+      };
+    }
+
+    // Проверка
+    function validate(data) {
+      const errors = {};
+      const numericFields = [
+        "budget", "cplMin", "cplMax", "saleConvMin", "saleConvMax",
+        "averageCheck"
+      ];
+
+      if (data.includeProfit) numericFields.push("profitPerSale");
+
+      numericFields.forEach(key => {
+        if (data[key] === null || !Number.isFinite(data[key])) errors[key] = "Введите число";
+        else if (data[key] < 0) errors[key] = "Значение не может быть отрицательным";
+      });
+
+      if (!errors.cplMin && data.cplMin === 0) errors.cplMin = "CPL должен быть больше нуля";
+      if (!errors.cplMax && data.cplMax === 0) errors.cplMax = "CPL должен быть больше нуля";
+      if (data.includeProfit && !errors.profitPerSale && data.profitMode === "percent" && data.profitPerSale > 100) {
+        errors.profitPerSale = "Процент не может быть больше 100%";
+      }
+
+      ["saleConvMin", "saleConvMax"].forEach(key => {
+        if (!errors[key] && data[key] > 100) errors[key] = "Конверсия не может быть больше 100%";
+      });
+
+      data.stages.forEach(stage => {
+        const nameKey = `stageName${stage.id}`;
+        const minKey = `stageMin${stage.id}`;
+        const maxKey = `stageMax${stage.id}`;
+        if (!stage.name) errors[nameKey] = "Укажите название этапа";
+        if (stage.min === null || !Number.isFinite(stage.min)) errors[minKey] = "Введите число";
+        else if (stage.min < 0) errors[minKey] = "Значение не может быть отрицательным";
+        else if (stage.min > 100) errors[minKey] = "Конверсия не может быть больше 100%";
+        if (stage.max === null || !Number.isFinite(stage.max)) errors[maxKey] = "Введите число";
+        else if (stage.max < 0) errors[maxKey] = "Значение не может быть отрицательным";
+        else if (stage.max > 100) errors[maxKey] = "Конверсия не может быть больше 100%";
+        if (!errors[minKey] && !errors[maxKey] && stage.min > stage.max) {
+          errors[minKey] = "Минимум больше максимума";
+          errors[maxKey] = "Максимум меньше минимума";
+        }
+      });
+
+      if (!errors.cplMin && !errors.cplMax && data.cplMin > data.cplMax) {
+        errors.cplMin = "Минимум больше максимума";
+        errors.cplMax = "Максимум меньше минимума";
+      }
+      if (!errors.saleConvMin && !errors.saleConvMax && data.saleConvMin > data.saleConvMax) {
+        errors.saleConvMin = "Минимум больше максимума";
+        errors.saleConvMax = "Максимум меньше минимума";
+      }
+
+      getFields().forEach(field => {
+        const error = errors[field.id] || "";
+        field.classList.toggle("invalid", Boolean(error));
+        field.setAttribute("aria-invalid", Boolean(error));
+        const errorElement = document.getElementById(`${field.id}Error`);
+        if (errorElement) errorElement.textContent = error;
+      });
+
+      return Object.keys(errors).length === 0;
+    }
+
+    // Расчёт сценариев
+    function calculateScenario(data, config) {
+      const leads = data.budget / config.cpl;
+      let currentCount = leads;
+      const stageResults = data.stages.map(stage => {
+        const conversion = config.level === "cautious"
+          ? stage.min
+          : config.level === "excellent"
+            ? stage.max
+            : (stage.min + stage.max) / 2;
+        currentCount *= conversion / 100;
+        return {
+          name: stage.name,
+          conversion,
+          count: currentCount,
+          costUsd: currentCount > 0 ? data.budget / currentCount : null
+        };
+      });
+      const sales = currentCount * (config.saleConversion / 100);
+      const revenue = sales * data.averageCheck;
+      const profitPerSale = !data.includeProfit ? null : data.profitMode === "percent"
+        ? data.averageCheck * (data.profitPerSale / 100)
+        : data.profitPerSale;
+      const profitBeforeAds = profitPerSale === null ? null : sales * profitPerSale;
+      const budgetKzt = data.budget * EXCHANGE_RATE;
+      const netProfit = profitBeforeAds === null ? null : profitBeforeAds - budgetKzt;
+      const cacUsd = sales > 0 ? data.budget / sales : null;
+      const roas = budgetKzt > 0 ? revenue / budgetKzt : null;
+      const romi = budgetKzt > 0 && profitBeforeAds !== null ? profitBeforeAds / budgetKzt : null;
+
+      return { ...config, leads, stageResults, sales, revenue, profitBeforeAds, budgetKzt, netProfit, cacUsd, roas, romi };
+    }
+
+    function calculateScenarios(data) {
+      return [
+        calculateScenario(data, {
+          key: "cautious",
+          title: "Осторожный",
+          subtitle: "Консервативная оценка",
+          level: "cautious",
+          cpl: data.cplMax,
+          saleConversion: data.saleConvMin
+        }),
+        calculateScenario(data, {
+          key: "working",
+          title: "Рабочий",
+          subtitle: "Средние показатели",
+          level: "working",
+          cpl: (data.cplMin + data.cplMax) / 2,
+          saleConversion: (data.saleConvMin + data.saleConvMax) / 2
+        }),
+        calculateScenario(data, {
+          key: "excellent",
+          title: "Оптимистичный",
+          subtitle: "Лучший реалистичный результат",
+          level: "excellent",
+          cpl: data.cplMin,
+          saleConversion: data.saleConvMax
+        })
+      ];
+    }
+
+    // Форматирование
+    const spaces = value => new Intl.NumberFormat("ru-RU", {
+      maximumFractionDigits: 0
+    }).format(Math.round(value)).replace(/\u00a0/g, " ");
+
+    const oneDecimal = value => new Intl.NumberFormat("ru-RU", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    }).format(value).replace(",", ".");
+
+    function usd(value) {
+      if (value === null || !Number.isFinite(value)) return "Нет продаж";
+      const decimals = Number.isInteger(value) ? 0 : 2;
+      return "$" + new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      }).format(value);
+    }
+
+    function kzt(value) {
+      if (value === null || !Number.isFinite(value)) return "Нет продаж";
+      return `${spaces(value)} ₸`;
+    }
+
+    const count = value => oneDecimal(value);
+    const ratio = value => value === null || !Number.isFinite(value) ? "—" : `${oneDecimal(value)}x`;
+    const percent = value => value === null || !Number.isFinite(value) ? "—" : `${spaces(value)}%`;
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+
+    // Отображение результатов
+    function render(data) {
+      const scenarios = calculateScenarios(data);
+      latestData = data;
+      latestScenarios = scenarios;
+
+      scenarioGrid.innerHTML = scenarios.map((item, scenarioIndex) => {
+        const stageFunnel = item.stageResults.map(stage => `
+          <div class="arrow">↓</div>
+          <div class="funnel-row">
+            <span class="funnel-label" title="${escapeHtml(stage.name)}">${escapeHtml(stage.name)}</span>
+            <span class="funnel-value">${count(stage.count)}</span>
+          </div>
+        `).join("");
+
+        const stageMetrics = item.stageResults.map((stage, stageIndex) => `
+          <div class="metric">
+            <span class="metric-label">Цена: ${escapeHtml(stage.name)}
+              <button class="info-button" type="button" data-info="stage" data-scenario="${scenarioIndex}" data-stage="${stageIndex}" aria-label="Объяснить стоимость этапа ${escapeHtml(stage.name)}">?</button>
+            </span>
+            <strong>${usd(stage.costUsd)}</strong>
+          </div>
+        `).join("");
+
+        return `
+        <article class="scenario ${item.key === "working" ? "primary" : ""}">
+          <div class="scenario-top">
+            <div>
+              <h3>${item.title}</h3>
+              <p class="scenario-subtitle">${item.subtitle}</p>
+            </div>
+            ${item.key === "working" ? '<span class="badge">Основной прогноз</span>' : ""}
+          </div>
+
+          <div class="revenue-block">
+            <span class="revenue-label">Прогнозируемый оборот</span>
+            <strong class="revenue">${kzt(item.revenue)}</strong>
+            <div class="net-profit-row">
+              <span class="net-profit-label">Чистая прибыль</span>
+              <strong class="net-profit ${item.netProfit !== null && item.netProfit < 0 ? "negative" : ""}">${item.netProfit === null ? "Не рассчитывается" : kzt(item.netProfit)}</strong>
+            </div>
+          </div>
+
+          <div class="funnel">
+            <div class="funnel-row"><span class="funnel-label">Рекламный бюджет</span><span class="funnel-value">${usd(data.budget)}</span></div>
+            <div class="arrow">↓</div>
+            <div class="funnel-row"><span class="funnel-label">Лиды</span><span class="funnel-value">${count(item.leads)}</span></div>
+            ${stageFunnel}
+            <div class="arrow">↓</div>
+            <div class="funnel-row"><span class="funnel-label">Продажи</span><span class="funnel-value">${count(item.sales)}</span></div>
+            <div class="arrow">↓</div>
+            <div class="funnel-row"><span class="funnel-label">Оборот</span><span class="funnel-value">${kzt(item.revenue)}</span></div>
+            ${item.netProfit === null ? "" : `<div class="arrow">↓</div><div class="funnel-row"><span class="funnel-label">Чистая прибыль</span><span class="funnel-value">${kzt(item.netProfit)}</span></div>`}
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric-label">Цена лида (CPL)
+                <button class="info-button" type="button" data-info="cpl" data-scenario="${scenarioIndex}" aria-label="Объяснить CPL">?</button>
+              </span>
+              <strong>${usd(item.cpl)}</strong>
+            </div>
+            ${stageMetrics}
+            <div class="metric">
+              <span class="metric-label">Цена продажи (CAC)
+                <button class="info-button" type="button" data-info="cac" data-scenario="${scenarioIndex}" aria-label="Объяснить CAC">?</button>
+              </span>
+              <strong>${usd(item.cacUsd)}</strong>
+            </div>
+          </div>
+
+          <div class="returns">
+            <div class="return-card">
+              <span class="return-label">ROAS · окупаемость по обороту
+                <button class="info-button" type="button" data-info="roas" data-scenario="${scenarioIndex}" aria-label="Объяснить ROAS">?</button>
+              </span>
+              <strong>${ratio(item.roas)}</strong>
+              <small>оборот на 1 ₸ рекламы</small>
+            </div>
+            <div class="return-card">
+              <span class="return-label">ROMI · окупаемость по прибыли
+                <button class="info-button" type="button" data-info="romi" data-scenario="${scenarioIndex}" aria-label="Объяснить ROMI">?</button>
+              </span>
+              <strong>${item.romi === null ? "—" : ratio(item.romi)}</strong>
+              <small>${item.romi === null ? "нет данных о прибыли" : "прибыль на 1 ₸ рекламы"}</small>
+            </div>
+          </div>
+        </article>
+      `;
+      }).join("");
+
+      emptyState.classList.add("hidden");
+      loading.classList.remove("active");
+      scenarioGrid.classList.add("visible");
+      liveNote.classList.add("visible");
+    }
+
+    function calculateAndRender() {
+      const data = getData();
+      if (!validate(data)) {
+        if (hasCalculated) scenarioGrid.classList.remove("visible");
+        return false;
+      }
+      render(data);
+      return true;
+    }
+
+    function updateStageLabels() {
+      const stages = [...stageList.querySelectorAll(".funnel-stage")];
+      let previousName = "лид";
+
+      stages.forEach((stage, index) => {
+        const name = stage.querySelector(".stage-name").value.trim() || `этап ${index + 1}`;
+        stage.querySelector(".stage-title").textContent = `Этап воронки ${index + 1}`;
+        stage.querySelector(".stage-conversion-label").textContent = `Конверсия: ${previousName} → ${name}`;
+        stage.querySelector(".stage-conversion-hint").textContent = index === 0
+          ? `Какой процент лидов доходит до этапа «${name}».`
+          : `Какой процент прошедших этап «${previousName}» доходит до этапа «${name}».`;
+        previousName = name;
+      });
+
+      saleConversionLabel.textContent = `Конверсия: ${previousName} → продажа`;
+      saleConversionHint.textContent = stages.length
+        ? `Какой процент дошедших до этапа «${previousName}» в итоге совершает покупку.`
+        : "Какой процент лидов в итоге совершает покупку.";
+    }
+
+    function createStage() {
+      stageCounter += 1;
+      const id = stageCounter;
+      const stage = document.createElement("div");
+      stage.className = "stage-card funnel-stage";
+      stage.dataset.stageId = id;
+      stage.innerHTML = `
+        <div class="stage-head">
+          <span class="stage-title">Этап воронки</span>
+          <button class="remove-stage" type="button">Удалить</button>
+        </div>
+        <div class="field">
+          <label for="stageName${id}">Название этапа</label>
+          <input id="stageName${id}" class="stage-name" type="text" placeholder="Например, показ квартиры" autocomplete="off">
+          <div class="error" id="stageName${id}Error"></div>
+        </div>
+        <div class="field">
+          <div class="label stage-conversion-label">Конверсия в этап</div>
+          <p class="field-hint stage-conversion-hint">Какой процент доходит до этого этапа.</p>
+          <div class="pair">
+            <div>
+              <span class="sub-label">Минимальная</span>
+              <div class="input-wrap">
+                <input class="with-unit stage-min" id="stageMin${id}" type="number" min="0" max="100" step="any" value="20" inputmode="decimal">
+                <span class="unit">%</span>
+              </div>
+              <div class="error" id="stageMin${id}Error"></div>
+            </div>
+            <div>
+              <span class="sub-label">Максимальная</span>
+              <div class="input-wrap">
+                <input class="with-unit stage-max" id="stageMax${id}" type="number" min="0" max="100" step="any" value="30" inputmode="decimal">
+                <span class="unit">%</span>
+              </div>
+              <div class="error" id="stageMax${id}Error"></div>
+            </div>
+          </div>
+          <div class="live-preview stage-preview"></div>
+        </div>
+      `;
+      stageList.appendChild(stage);
+      updateStageLabels();
+      updateLivePreview();
+      stage.querySelector(".stage-name").focus();
+    }
+
+    function setPreview(element, text) {
+      element.textContent = text;
+      element.classList.toggle("visible", Boolean(text));
+    }
+
+    function previewRange(min, max) {
+      if (![min, max].every(Number.isFinite)) return "";
+      const low = count(Math.min(min, max));
+      const high = count(Math.max(min, max));
+      return low === high ? low : `${low}–${high}`;
+    }
+
+    function updateLivePreview() {
+      const data = getData();
+      const leadsPreview = document.getElementById("leadsPreview");
+      const salesPreview = document.getElementById("salesPreview");
+      const validBase = Number.isFinite(data.budget) && data.budget >= 0
+        && Number.isFinite(data.cplMin) && data.cplMin > 0
+        && Number.isFinite(data.cplMax) && data.cplMax > 0
+        && data.cplMin <= data.cplMax;
+
+      if (!validBase) {
+        setPreview(leadsPreview, "");
+        setPreview(salesPreview, "");
+        stageList.querySelectorAll(".stage-preview").forEach(element => setPreview(element, ""));
+        return;
+      }
+
+      let minCount = data.budget / data.cplMax;
+      let maxCount = data.budget / data.cplMin;
+      setPreview(leadsPreview, `Прогноз лидов: ${previewRange(minCount, maxCount)} человек`);
+
+      const stageElements = [...stageList.querySelectorAll(".funnel-stage")];
+      let stagesValid = true;
+      data.stages.forEach((stage, index) => {
+        const preview = stageElements[index].querySelector(".stage-preview");
+        const valid = Number.isFinite(stage.min) && Number.isFinite(stage.max)
+          && stage.min >= 0 && stage.max <= 100 && stage.min <= stage.max;
+        if (!valid || !stagesValid) {
+          stagesValid = false;
+          setPreview(preview, "");
+          return;
+        }
+        minCount *= stage.min / 100;
+        maxCount *= stage.max / 100;
+        setPreview(preview, `Прогноз этапа: ${previewRange(minCount, maxCount)} человек`);
+      });
+
+      const salesValid = stagesValid
+        && Number.isFinite(data.saleConvMin) && Number.isFinite(data.saleConvMax)
+        && data.saleConvMin >= 0 && data.saleConvMax <= 100
+        && data.saleConvMin <= data.saleConvMax;
+
+      if (!salesValid) {
+        setPreview(salesPreview, "");
+        return;
+      }
+
+      minCount *= data.saleConvMin / 100;
+      maxCount *= data.saleConvMax / 100;
+      setPreview(salesPreview, `Прогноз продаж: ${previewRange(minCount, maxCount)}`);
+    }
+
+    function openInfo(title, text) {
+      infoModalTitle.textContent = title;
+      infoModalBody.textContent = text;
+      infoModal.hidden = false;
+      modalClose.focus();
+    }
+
+    function explainMetric(button) {
+      const scenario = latestScenarios[Number(button.dataset.scenario)];
+      if (!scenario || !latestData) return;
+      const budgetText = usd(latestData.budget);
+
+      if (button.dataset.info === "cpl") {
+        openInfo(
+          "CPL — Cost Per Lead",
+          `Cost Per Lead — стоимость получения одной заявки. В сценарии «${scenario.title}» бюджет ${budgetText} даёт примерно ${count(scenario.leads)} заявки. Стоимость одной заявки — ${usd(scenario.cpl)}.`
+        );
+      }
+
+      if (button.dataset.info === "stage") {
+        const stage = scenario.stageResults[Number(button.dataset.stage)];
+        if (!stage) return;
+        openInfo(
+          `Цена этапа «${stage.name}»`,
+          `Из рекламного бюджета ${budgetText} прогнозируется ${count(stage.count)} результата на этапе «${stage.name}». Один такой результат обходится примерно в ${usd(stage.costUsd)}.`
+        );
+      }
+
+      if (button.dataset.info === "cac") {
+        openInfo(
+          "CAC — Customer Acquisition Cost",
+          scenario.sales > 0
+            ? `Customer Acquisition Cost — стоимость привлечения одного покупателя. При бюджете ${budgetText} прогнозируется ${count(scenario.sales)} продажи. Стоимость одного покупателя — ${usd(scenario.cacUsd)}.`
+            : `В сценарии «${scenario.title}» продажи не прогнозируются, поэтому стоимость продажи пока рассчитать нельзя.`
+        );
+      }
+
+      if (button.dataset.info === "roas") {
+        openInfo(
+          "ROAS — Return on Ad Spend",
+          scenario.roas === null
+            ? "При нулевом рекламном бюджете ROAS рассчитать нельзя."
+            : `Return on Ad Spend — окупаемость рекламы по обороту. Вы вложили ${kzt(scenario.budgetKzt)}, а прогнозируемый оборот составляет ${kzt(scenario.revenue)}. Каждый 1 ₸ рекламы приносит ${oneDecimal(scenario.roas)} ₸ оборота.`
+        );
+      }
+
+      if (button.dataset.info === "romi") {
+        openInfo(
+          "ROMI — Return on Marketing Investment",
+          scenario.romi === null
+            ? "ROMI не рассчитывается, потому что не указана прибыль с одной продажи."
+            : `Return on Marketing Investment — окупаемость рекламы по прибыли. Каждый 1 ₸ рекламы приносит примерно ${oneDecimal(scenario.romi)} ₸ прибыли до вычета рекламного бюджета.`
+        );
+      }
+    }
+
+    addStageButton.addEventListener("click", createStage);
+
+    excludeProfit.addEventListener("change", () => {
+      profitFields.classList.toggle("disabled", excludeProfit.checked);
+      profitFields.setAttribute("aria-disabled", String(excludeProfit.checked));
+      if (hasCalculated) calculateAndRender();
+    });
+
+    stageList.addEventListener("click", event => {
+      const removeButton = event.target.closest(".remove-stage");
+      if (!removeButton) return;
+      removeButton.closest(".funnel-stage").remove();
+      updateStageLabels();
+      updateLivePreview();
+      if (hasCalculated) calculateAndRender();
+    });
+
+    document.addEventListener("click", event => {
+      const infoButton = event.target.closest(".info-button");
+      if (infoButton) explainMetric(infoButton);
+    });
+
+    modalClose.addEventListener("click", () => { infoModal.hidden = true; });
+    infoModal.addEventListener("click", event => {
+      if (event.target === infoModal) infoModal.hidden = true;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !infoModal.hidden) infoModal.hidden = true;
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const data = getData();
+      if (!validate(data)) {
+        getFields().find(field => field.classList.contains("invalid"))?.focus();
+        return;
+      }
+
+      button.disabled = true;
+      emptyState.classList.add("hidden");
+      scenarioGrid.classList.remove("visible");
+      loading.classList.add("active");
+
+      const messages = [
+        "Анализируем рекламную экономику...",
+        "Рассчитываем стоимость привлечения...",
+        "Строим три сценария..."
+      ];
+      let messageIndex = 0;
+      loadingText.textContent = messages[0];
+      const messageTimer = setInterval(() => {
+        messageIndex = Math.min(messageIndex + 1, messages.length - 1);
+        loadingText.textContent = messages[messageIndex];
+      }, 330);
+
+      clearTimeout(loadingTimer);
+      loadingTimer = setTimeout(() => {
+        clearInterval(messageTimer);
+        hasCalculated = true;
+        button.disabled = false;
+        calculateAndRender();
+        scenarioGrid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 1050);
+    });
+
+    form.addEventListener("change", event => {
+      if (event.target.name !== "profitMode") return;
+
+      const nextMode = event.target.value;
+      const currentValue = Number(profitInput.value);
+      const averageCheck = Number(document.getElementById("averageCheck").value);
+
+      if (Number.isFinite(currentValue) && Number.isFinite(averageCheck) && averageCheck > 0) {
+        const converted = nextMode === "percent"
+          ? (currentValue / averageCheck) * 100
+          : (currentValue / 100) * averageCheck;
+        profitInput.value = Number(converted.toFixed(2));
+      }
+
+      profitUnit.textContent = nextMode === "percent" ? "%" : "₸";
+      profitInputLabel.textContent = nextMode === "percent"
+        ? "Процент чистой прибыли от среднего чека"
+        : "Сумма чистой прибыли";
+
+      if (hasCalculated) calculateAndRender();
+    });
+
+    form.addEventListener("input", event => {
+      if (event.target.type === "radio") return;
+      if (event.target.classList.contains("stage-name")) updateStageLabels();
+      updateLivePreview();
+      if (hasCalculated) calculateAndRender();
+    });
+
+    const core = window.ProposalCore;
+    const proposalDateInput = document.getElementById("proposalDate");
+    const proposalStatus = document.getElementById("proposalStatus");
+    const proposalLinkBox = document.getElementById("proposalLinkBox");
+    const proposalLinkInput = document.getElementById("proposalLink");
+    let proposalId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    let currentProposalLink = "";
+
+    proposalDateInput.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+    function collectProposalData() {
+      if (!calculateAndRender()) throw new Error("Проверьте исходные данные");
+      hasCalculated = true;
+      return {
+        id: proposalId,
+        createdAt: new Date().toISOString(),
+        clientName: document.getElementById("clientName").value.trim(),
+        companyName: document.getElementById("companyName").value.trim(),
+        proposalDate: proposalDateInput.value,
+        price: Number(document.getElementById("servicePrice").value) || 0,
+        whatsapp: document.getElementById("proposalWhatsapp").value.replace(/\D/g, ""),
+        calculator: latestData,
+        scenarios: latestScenarios
+      };
+    }
+
+    function proposalUrl(token) {
+      const url = new URL("proposal.html", location.href);
+      url.hash = token;
+      return url.href;
+    }
+
+    async function createProposalLink() {
+      try {
+        const data = collectProposalData();
+        if (!data.clientName || !data.companyName) throw new Error("Укажите имя клиента и компанию");
+        proposalStatus.textContent = "Создаём защищённую ссылку…";
+        const token = await core.encodeProposal(data);
+        currentProposalLink = proposalUrl(token);
+        core.saveProposal(data, token);
+        proposalLinkInput.value = currentProposalLink;
+        proposalLinkBox.classList.add("visible");
+        proposalStatus.textContent = "Ссылка создана. Подключение к сайту-КП сделаем после утверждения мастера.";
+      } catch (error) {
+        proposalStatus.textContent = error.message;
+      }
+    }
+
+    document.getElementById("generateProposal").addEventListener("click", createProposalLink);
+    document.getElementById("previewProposal").addEventListener("click", () => {
+      proposalStatus.textContent = "Предпросмотр КП подключим на следующем этапе. Сейчас проверяем только мастер-сайт.";
+    });
+    document.getElementById("copyProposal").addEventListener("click", async () => {
+      if (!currentProposalLink) return;
+      await navigator.clipboard.writeText(currentProposalLink);
+      proposalStatus.textContent = "Ссылка скопирована.";
+    });
+    document.getElementById("sendProposal").addEventListener("click", () => {
+      if (!currentProposalLink) return;
+      const client = document.getElementById("clientName").value.trim();
+      const company = document.getElementById("companyName").value.trim();
+      const text = `${client}, подготовили персональный план запуска для ${company}:\n${currentProposalLink}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    });
+
+    updateStageLabels();
+    updateLivePreview();
+  </script>
+</body>
+</html>
